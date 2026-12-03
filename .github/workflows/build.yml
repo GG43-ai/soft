@@ -12,5 +12,10 @@ jobs:
       - run: copy exe\MRes.cs SO2Tool\MRes.cs
       - run: copy exe\cfg.cs SO2Tool\cfg.cs
       - run: dotnet publish SO2Tool -c Release -r win-x64 -p:PublishSingleFile=true --self-contained true
+      - run: Invoke-WebRequest https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile pt.zip
+      - run: Expand-Archive pt.zip -DestinationPath pt
+      - run: copy pt\platform-tools\adb.exe SO2Tool\bin\Release\net8.0-windows\win-x64\publish\
+      - run: copy pt\platform-tools\AdbWinApi.dll SO2Tool\bin\Release\net8.0-windows\win-x64\publish\
+      - run: copy pt\platform-tools\AdbWinUsbApi.dll SO2Tool\bin\Release\net8.0-windows\win-x64\publish\
       - uses: actions/upload-artifact@v4
         with: { name: SO2Tool, path: 'SO2Tool/bin/Release/net8.0-windows/win-x64/publish/' }
