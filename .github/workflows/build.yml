@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
-      - run: dotnet new winforms -n SO2Tool -f net8.0-windows
+      - run: dotnet new winforms -n SO2Tool -f net8.0
       - run: copy exe\Program.cs SO2Tool\Program.cs
       - run: copy exe\MRes.cs SO2Tool\MRes.cs
       - run: copy exe\cfg.cs SO2Tool\cfg.cs
