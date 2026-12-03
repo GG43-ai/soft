@@ -1,21 +1,35 @@
-name: build
-on: [push, workflow_dispatch]
+name: exe
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   exe:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-dotnet@v4
-        with: { dotnet-version: '8.0.x' }
-      - run: dotnet new winforms -n SO2Tool -f net8.0 --force
-      - run: copy exe\Program.cs SO2Tool\Program.cs
-      - run: copy exe\MRes.cs SO2Tool\MRes.cs
-      - run: copy exe\cfg.cs SO2Tool\cfg.cs
-      - run: dotnet publish SO2Tool -c Release -r win-x64 -p:PublishSingleFile=true --self-contained true
-      - run: Invoke-WebRequest https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile pt.zip
-      - run: Expand-Archive pt.zip -DestinationPath pt
-      - run: copy pt\platform-tools\adb.exe SO2Tool\bin\Release\net8.0-windows\win-x64\publish\
-      - run: copy pt\platform-tools\AdbWinApi.dll SO2Tool\bin\Release\net8.0-windows\win-x64\publish\
-      - run: copy pt\platform-tools\AdbWinUsbApi.dll SO2Tool\bin\Release\net8.0-windows\win-x64\publish\
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Run dotnet publish
+        run: dotnet publish SO2Tool/SO2Tool.csproj -c Release -r win-x64 -p:PublishSingleFile=true --self-contained true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
+
+      - name: Invoke-WebRequest platform-tools
+        run: Invoke-WebRequest https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile pt.zip
+
+      - name: Expand-Archive pt.zip
+        run: Expand-Archive pt.zip -DestinationPath pt
+
+      - name: copy adb.exe
+        run: |
+          New-Item -ItemType Directory -Force dist\adb | Out-Null
+          copy pt\platform-tools\adb.exe dist\adb\
+          copy pt\platform-tools\AdbWinApi.dll dist\adb\
+          copy pt\platform-tools\AdbWinUsbApi.dll dist\adb\
+
       - uses: actions/upload-artifact@v4
-        with: { name: SO2Tool, path: 'SO2Tool/bin/Release/net8.0-windows/win-x64/publish/' }
+        with:
+          name: SO2Tool
+          path: dist
