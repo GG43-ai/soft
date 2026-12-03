@@ -305,7 +305,7 @@ namespace SO2Tool
             var hid = new ColorBox { Left = 370, Top = y, Value = Color.FromArgb(cfg.HideColor) };
             hid.Changed += (s, e) => cfg.HideColor = hid.Value.ToArgb();
             content.Controls.Add(hid);
-            Tog(cfg.EnemyVisible, 420, y, b => { cfg.EnemyVisible = b; if (b) hid.HideBox(); y += 32; });
+            Tog(cfg.EnemyVisible, 420, y, b => { cfg.EnemyVisible = b; if (b) hid.HideBox(); });
             y += 32;
             content.Controls.Add(Ui.Row("Type", 4, y, 200));
             var type = new ComboBox { Left = 240, Top = y - 2, Width = 150, DropDownStyle = ComboBoxStyle.DropDownList, BackColor = Theme.Card, ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat };
@@ -409,7 +409,7 @@ namespace SO2Tool
             content.Controls.Add(host); y += 34;
             content.Controls.Add(Ui.Row("Порт", 4, y, 200));
             var port = new TextBox { Left = 200, Top = y - 2, Width = 100, Text = cfg.Port.ToString(), BackColor = Theme.Card, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle };
-            port.TextChanged += (s, e) => int.TryParse(port.Text, out cfg.Port);
+            port.TextChanged += (s, e) => { if (int.TryParse(port.Text, out int p)) cfg.Port = p; };
             content.Controls.Add(port); y += 34;
             content.Controls.Add(Ui.Row("Пакет", 4, y, 200));
             var pkg = new TextBox { Left = 200, Top = y - 2, Width = 260, Text = cfg.Package, BackColor = Theme.Card, ForeColor = Theme.Text, BorderStyle = BorderStyle.FixedSingle };
@@ -439,7 +439,8 @@ namespace SO2Tool
             using var dim = new SolidBrush(Theme.Dim);
             g.DrawString("Player", Theme.Font, dim, cx - 18, r.Y + 6);
             g.DrawString(Res.Items.Count > 0 ? Res.Items[0] : "—", Theme.Font, dim, cx - 26, r.Bottom + 10);
-            g.DrawString(cfg.MaxDist + " m", Theme.Font, dim, cx - 16, r.Bottom + 28);
+            g.DrawString(cfg.MaxDist + " m", Theme.
+
         }
     }
 }
