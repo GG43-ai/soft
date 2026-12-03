@@ -439,8 +439,7 @@ namespace SO2Tool
             using var dim = new SolidBrush(Theme.Dim);
             g.DrawString("Player", Theme.Font, dim, cx - 18, r.Y + 6);
             g.DrawString(Res.Items.Count > 0 ? Res.Items[0] : "—", Theme.Font, dim, cx - 26, r.Bottom + 10);
-            g.DrawString(cfg.MaxDist + " m", Theme.
-
+            g.DrawString(cfg.MaxDist + " m", Theme.Font, dim, cx - 26, r.Bottom + 28);
         }
     }
 }
