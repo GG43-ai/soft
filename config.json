@@ -1,0 +1,9 @@
+{
+  "weapons": [
+    { "id": "ak47", "skin": "Дракон", "rarity": "Легендарный",
+      "stattrak": 1337, "stickers": ["Кат.", "Кат."], "charm": "Рыбка" }
+  ],
+  "esp": { "box": true, "corners": false, "skeleton": true,
+           "hp": true, "dist": true, "name": true, "maxDist": 2500, "fov": 360 },
+  "visual": { "thick": 1, "fill": 40, "smooth": true, "xray": true }
+}
