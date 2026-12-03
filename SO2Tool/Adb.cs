@@ -20,13 +20,19 @@ namespace SO2Tool
                 };
                 using var p = Process.Start(psi);
                 string o = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
-                p.WaitForExit(10000);
+                if (!p.WaitForExit(12000)) { try { p.Kill(); } catch { } }
                 return o.Trim();
             }
             catch (Exception e) { return "ERR: " + e.Message; }
         }
 
-        public static bool Device(string host, int port) =>
-            Run("-s " + host + ":" + port + " shell echo ok").Contains("ok");
+        public static bool Device(string dev) => Run("-s " + dev + " shell echo ok").Contains("ok");
+
+        public static string Connect(string host, int port)
+        {
+            Run("kill-server");
+            Run("start-server");
+            return Run("connect " + host + ":" + port);
+        }
     }
 }
