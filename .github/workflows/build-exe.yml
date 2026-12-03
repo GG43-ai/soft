@@ -1,0 +1,25 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Nativefier
+        run: npm install -g nativefier
+
+      - name: Build EXE
+        run: nativefier "https://github.io" --name "MySoft" --platform windows --arch x64
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MySoft-Windows-EXE
+          path: MySoft-win32-x64/
