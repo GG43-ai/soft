@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.Compression;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
@@ -48,7 +49,7 @@ namespace SO2Tool
 
             try
             {
-                using var z = System.IO.Compression.ZipFile.OpenRead(Path.Combine(tmp, "base.apk"));
+                using var z = ZipFile.OpenRead(Path.Combine(tmp, "base.apk"));
                 foreach (var e in z.Entries)
                 {
                     if (!Regex.IsMatch(e.FullName, @"assets/.*\.(json|txt|bytes)$")) continue;
