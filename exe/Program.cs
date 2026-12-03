@@ -8,7 +8,7 @@ namespace SO2Link;
 
 public class MainForm : Form
 {
-    readonly TextBox port = new("5555");
+    readonly TextBox port = new() { Text = "5555" };
     readonly ComboBox dev = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 320 };
     readonly RichTextBox log = new() { Dock = DockStyle.Fill, ReadOnly = true, BackColor = Color.FromArgb(21,24,29), ForeColor = Color.Gainsboro };
     string adb = "adb";
@@ -21,15 +21,15 @@ public class MainForm : Form
         var l1 = new Label { Text = "Порт ADB:", ForeColor = Color.Gainsboro, AutoSize = true, Margin = new(0,8,0,0) };
         port.Width = 70;
         var bConn = Btn("Подключить", Connect);
-        var bDev = Btn("Устройства", () => Run($"{adb} devices"));
+        var bDev = Btn("Устройства", () => Run("devices"));
         var bPush = Btn("Отправить профиль", Push);
-        var bPlay = Btn("Запустить игру", () => Run($"{adb} -s {Ser()} shell monkey -p {cfg.adb.package} 1"));
+        var bPlay = Btn("Запустить игру", () => Run($"-s {Ser()} shell monkey -p {cfg.adb.package} 1"));
         dev.Width = 240;
         top.Controls.AddRange(new Control[] { l1, port, bConn, bDev, dev, bPush, bPlay });
         Controls.Add(log); Controls.Add(top);
 
         var adbPath = Path.Combine(AppContext.BaseDirectory, "adb.exe");
-        if (File.Exists(adbPath)) adb = $"\"{adbPath}\"";
+        if (File.Exists(adbPath)) adb = adbPath;
         cfg = Cfg.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
         port.Text = cfg.adb.port.ToString();
         Say("Готов. Включи отладку по ADB в BlueStacks и жми «Подключить».");
@@ -48,7 +48,7 @@ public class MainForm : Form
             using var p = Process.Start(psi)!;
             var o = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
             p.WaitForExit();
-            Say($"$ {args}\n{o.Trim()}");
+            Say($"$ adb {args}\n{o.Trim()}");
             if (args.Contains("devices"))
             {
                 dev.Items.Clear();
@@ -66,9 +66,10 @@ public class MainForm : Form
     void Connect()
     {
         cfg.adb.port = int.TryParse(port.Text, out var p) ? p : 5555;
-        Run($"{adb} kill-server"); Run($"{adb} start-server");
-        Run($"{adb} connect 127.0.0.1:{cfg.adb.port}");
-        if (dev.Items.Count > 0) Run($"{adb} -s {Ser()} shell getprop ro.product.model");
+        Run("kill-server"); Run("start-server");
+        Run($"connect 127.0.0.1:{cfg.adb.port}");
+        Run("devices");
+        if (dev.Items.Count > 0) Run($"-s {Ser()} shell getprop ro.product.model");
     }
 
     void Push()
@@ -77,9 +78,9 @@ public class MainForm : Form
         if (!File.Exists(local)) { Say("Нет config.json рядом с exe — сначала экспортируй его с сайта."); return; }
         var c = Cfg.Load(local);
         Say($"Профиль: {c.weapons.Count} позиций оружия.");
-        Run($"{adb} -s {Ser()} shell mkdir -p /sdcard/so2tool");
-        Run($"{adb} -s {Ser()} push \"{local}\" {c.adb.remote}");
-        Run($"{adb} -s {Ser()} shell ls -l /sdcard/so2tool");
+        Run($"-s {Ser()} shell mkdir -p /sdcard/so2tool");
+        Run($"-s {Ser()} push \"{local}\" {c.adb.remote}");
+        Run($"-s {Ser()} shell ls -l /sdcard/so2tool");
         Say("Профиль в устройстве. Дальше применяем скины по offsets в MRes.cs.");
     }
 
