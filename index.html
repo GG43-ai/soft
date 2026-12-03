@@ -8,111 +8,88 @@ body{margin:0;background:var(--b);color:var(--t);display:grid;grid-template-colu
 header{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 14px;background:var(--c);border-bottom:1px solid var(--l)}
 h1{font-size:15px;margin:0 auto 0 0;font-weight:600}
 button{background:var(--l);color:var(--t);border:1px solid #39414d;border-radius:7px;padding:7px 11px;font-size:13px;cursor:pointer}
-button:hover{border-color:var(--a)} button.on{background:#1d3b5c;border-color:var(--a)}
+button:hover{border-color:var(--a)}
 #grid{padding:12px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;align-content:start}
-.card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:9px;cursor:pointer;text-align:center;transition:.12s}
-.card:hover{border-color:var(--a);transform:translateY(-2px)}
+.card{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:9px;cursor:pointer;text-align:center}
+.card:hover{border-color:var(--a)}
 .card.sel{border-color:var(--a);background:#1d3b5c}
-.card svg{width:100%;height:46px;stroke:#93a0b3;fill:none;stroke-width:1.6}
-.card .nm{font-size:11px;color:var(--m);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .n{font-size:11px;color:var(--m);margin-top:5px}
 #ed{border-left:1px solid var(--l);background:var(--c);padding:12px;overflow:auto}
-#ed h2{font-size:13px;margin:14px 0 8px;color:var(--m);text-transform:uppercase;letter-spacing:.5px}
+#ed h2{font-size:13px;margin:14px 0 8px;color:var(--m);text-transform:uppercase}
 label{display:block;font-size:11px;color:var(--m);margin:11px 0 4px}
 input,select{width:100%;background:var(--b);color:var(--t);border:1px solid var(--l);border-radius:6px;padding:6px;font-size:13px}
-input[type=range]{padding:0}
-.row{display:flex;gap:6px}.row>*{flex:1}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .chip{border:1px solid var(--l);border-radius:6px;padding:5px 8px;font-size:12px;cursor:pointer;background:var(--b)}
 .chip.on{border-color:var(--a);background:#1d3b5c}
-.slot{border:1px dashed var(--l);border-radius:7px;padding:7px;font-size:12px;margin-top:5px;color:var(--m);cursor:pointer;display:flex;justify-content:space-between}
-.slot b{color:var(--t)}
 .empty{padding:30px 10px;color:var(--m);font-size:13px;text-align:center}
+.slot{border:1px dashed var(--l);border-radius:7px;padding:7px;font-size:12px;margin-top:5px;color:var(--m);cursor:pointer}
 </style>
-<header>
-  <h1>Редактор скинов</h1>
-  <button id="save">Сохранить</button>
-  <button id="exp">Экспорт config.json</button>
-</header>
+<header><h1>Скины Standoff 2</h1>
+<button id="exp">Экспорт config.json</button></header>
 <div id="grid"></div>
 <div id="ed"><div class="empty">Выбери оружие слева</div></div>
 <script>
 const RAR=["Обычный","Необычный","Редкий","Эпический","Легендарный","Мифический"];
 const W=[
- {id:"ak47",n:"AK-47",t:"rifle",skins:["Карбон","Неонуар","Дракон","Изумруд","Титан"]},
- {id:"m4a1",n:"M4A1",t:"rifle",skins:["Сталь","Азия","Призрак","Арктика"]},
- {id:"m4a4",n:"M4A4",t:"rifle",skins:["Сакура","Вулкан","Пустыня"]},
- {id:"awp",n:"AWP",t:"sniper",skins:["Дракон","Азия","Лёд","Мираж"]},
- {id:"usp",n:"USP",t:"pistol",skins:["Тень","Хром","Неон"]},
- {id:"glock",n:"Glock",t:"pistol",skins:["Полимер","Кислота","Кобальт"]},
- {id:"deagle",n:"Deagle",t:"pistol",skins:["Золото","Обсидиан","Пламя"]},
- {id:"famas",n:"FAMAS",t:"rifle",skins:["Сетка","Болотный"]},
- {id:"mp5",n:"MP5",t:"smg",skins:["Спектр","Ртуть"]},
- {id:"nova",n:"Nova",t:"shotgun",skins:["Дуб","Хаос"]},
- {id:"knife",n:"Нож",t:"knife",skins:["Градиент","Дамаск"]}
+ {id:"ak47",n:"AK-47",skins:["Дракон","Неонуар","Красная линия","Кибер","Хроматик","Танк","Лазурь","Аквамарин","Осколок","Апельсин"]},
+ {id:"m4a4",n:"M4A4",skins:["Дракон","Азимов","Император","Механика","Полимер","Кислота","Гексагон"]},
+ {id:"awp",n:"AWP",skins:["Дракон","Азия","Мираж","Ледяной дракон","Хроматик","Пустыня"]},
+ {id:"usp",n:"USP",skins:["Тень","Хром","Нейтрон","Кобальт"]},
+ {id:"glock",n:"Glock",skins:["Полимер","Фейерверк","Кислота"]},
+ {id:"deagle",n:"Deagle",skins:["Кобальт","Пламя","Обсидиан","Золото"]},
+ {id:"famas",n:"FAMAS",skins:["Сетка","Болотный","Хроматик"]},
+ {id:"mp5",n:"MP5",skins:["Спектр","Ртуть"]},
+ {id:"ump",n:"UMP-45",skins:["Неон","Сетка"]},
+ {id:"nova",n:"Nova",skins:["Дуб","Хаос"]},
+ {id:"m40",n:"M40",skins:["Азия","Арктика","Пустыня"]},
+ {id:"knife",n:"Нож",skins:["Градиент","Дамаск","Красная линия","Изумруд","Кристалл","Убийство"]}
 ];
-const CHARMS=["Рыбка","Медведь","Крест","Клевер"];
-const STICKERS=["Кат.","Кактус","Череп","Коготь","Стрела","Молния"];
-const SVG={rifle:'<rect x="6" y="18" width="64" height="10" rx="2"/><path d="M22 28v8h10v-8M46 18v-6h16v6"/>',
- sniper:'<rect x="4" y="20" width="70" height="6"/><circle cx="40" cy="15" r="6"/><path d="M28 26v9h9v-9"/>',
- pistol:'<path d="M18 18h34v10H30v10h-9v-10H18z"/><path d="M52 20h8"/>',
- smg:'<rect x="14" y="18" width="46" height="12" rx="2"/><path d="M28 30v10h8v-10"/>',
- shotgun:'<rect x="6" y="20" width="70" height="7"/><path d="M22 27v8h8v-8"/>',
- knife:'<path d="M20 34L62 12l6 6-30 26-8 8-8-8 8-8z"/>'};
-let S={weapons:[],esp:{box:true,corners:false,skeleton:true,hp:true,dist:true,name:true,maxDist:2500,fov:360},
-       visual:{thick:1,fill:40,smooth:true,xray:true}};
-let cur=null;
-const g=document.getElementById('grid'),ed=document.getElementById('ed');
-const esc=s=>String(s).replace(/['&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;'}[c]));
+const STICKERS=["Кат.","Кактус","Череп","Коготь","Стрела","Молния","Корона"];
+const CHARMS=["Рыбка","Медведь","Крест","Клевер","Подкова"];
+let sel=null, data=JSON.parse(localStorage.getItem("so2")||"[]");
 
-function draw(){
-  g.innerHTML=W.map(w=>{
-    const it=S.weapons.find(x=>x.id===w.id);
-    return `<div class="card ${cur===w.id?'sel':''}" data-w="${w.id}">
-      <svg viewBox="0 0 80 48">${SVG[w.t]}</svg>
-      <div class="nm">${w.n}${it&&it.charm?' ★':''}</div></div>`;
-  }).join('');
-  g.querySelectorAll('[data-w]').forEach(e=>e.onclick=()=>{cur=e.dataset.w;draw();panel();});
-}
-function getW(id){let o=S.weapons.find(x=>x.id===id);if(!o){o={id,skin:'',rarity:'Обычный',stattrak:0,stickers:[],charm:''};S.weapons.push(o);}return o;}
-function panel(){
-  const w=W.find(x=>x.id===cur); if(!w){ed.innerHTML='<div class="empty">Выбери оружие слева</div>';return;}
-  const it=getW(cur);
-  ed.innerHTML=`<h2>${w.n}</h2>
-   <label>Скин</label><div class="chips">${w.skins.map(s=>`<div class="chip ${it.skin===s?'on':''}" data-s="${esc(s)}">${s}</div>`).join('')}</div>
-   <label>Редкость</label><select id="rar">${RAR.map(r=>`<option ${it.rarity===r?'selected':''}>${r}</option>`).join('')}</select>
-   <label>StatTrak</label><input id="st" type="number" min="0" value="${it.stattrak}">
-   <h2>Наклейки</h2><div class="chips" id="stk">${STICKERS.map(s=>`<div class="chip" data-k="${esc(s)}">+ ${s}</div>`).join('')}</div>
-   <div id="slots">${[0,1,2,3,4].map(i=>`<div class="slot" data-i="${i}">Слот ${i+1}<b>${esc(it.stickers[i]||'—')}</b></div>`).join('')}</div>
-   <label>Чарм</label><select id="chm"><option value="">— нет —</option>${CHARMS.map(c=>`<option ${it.charm===c?'selected':''}>${c}</option>`).join('')}</select>
-   <h2>ESP</h2>
-   ${['box','corners','skeleton','hp','dist','name'].map(k=>`<label style="display:flex;gap:7px;align-items:center"><input type="checkbox" data-e="${k}" ${S.esp[k]?'checked':''} style="width:auto"> ${k}</label>`).join('')}
-   <label>Дистанция: <b id="mdv">${S.esp.maxDist}</b> м</label><input id="md" type="range" min="200" max="8000" step="100" value="${S.esp.maxDist}">
-   <label>FOV: <b id="fvv">${S.esp.fov}</b></label><input id="fv" type="range" min="60" max="360" value="${S.esp.fov}">
-   <h2>Визуал</h2><label>Толщина</label><input id="th" type="range" min="1" max="6" value="${S.visual.thick}">
-   <label>Заливка %</label><input id="fl" type="range" min="0" max="100" value="${S.visual.fill}">
-   <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="sm" ${S.visual.smooth?'checked':''} style="width:auto"> сглаживание</label>
-   <label style="display:flex;gap:7px;align-items:center"><input type="checkbox" id="xr" ${S.visual.xray?'checked':''} style="width:auto"> X-ray сквозь стены</label>`;
-  ed.querySelectorAll('[data-s]').forEach(e=>e.onclick=()=>{it.skin=e.dataset.s;panel();});
-  ed.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{if(it.stickers.length<5)it.stickers.push(e.dataset.k);panel();});
-  ed.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>{it.stickers.splice(+e.dataset.i,1);panel();});
-  ed.querySelector('[data-e]')||0;
-  ed.querySelectorAll('[data-e]').forEach(e=>e.onchange=()=>S.esp[e.dataset.e]=e.checked);
-  document.getElementById('rar').onchange=e=>it.rarity=e.target.value;
-  document.getElementById('st').oninput=e=>it.stattrak=+e.target.value;
-  document.getElementById('chm').onchange=e=>it.charm=e.target.value;
-  document.getElementById('md').oninput=e=>{S.esp.maxDist=+e.target.value;document.getElementById('mdv').textContent=e.target.value;};
-  document.getElementById('fv').oninput=e=>{S.esp.fov=+e.target.value;document.getElementById('fvv').textContent=e.target.value;};
-  document.getElementById('th').oninput=e=>S.visual.thick=+e.target.value;
-  document.getElementById('fl').oninput=e=>S.visual.fill=+e.target.value;
-  document.getElementById('sm').onchange=e=>S.visual.smooth=e.target.checked;
-  document.getElementById('xr').onchange=e=>S.visual.xray=e.target.checked;
+// подхват реального списка из игры, если рядом лежит items.json
+fetch("items.json").then(r=>r.ok?r.json():null).then(list=>{
+  if(!list) return;
+  const names=[].concat(list).filter(x=>typeof x=="string");
+  W.forEach(w=>w.skins=[...new Set([...w.skins,...names])]);
+  W.forEach(w=>w.skins=w.skins.slice(0,120));
   draw();
+}).catch(()=>{});
+
+function card(w){const d=document.createElement("div");d.className="card"+(sel===w.id?" sel":"");
+ d.innerHTML='<svg viewBox="0 0 80 40"><rect x="6" y="14" width="66" height="11" rx="2" fill="#2b323c"/></svg><div class="n">'+w.n+'</div>';
+ d.onclick=()=>{sel=w.id;draw();edit()};return d}
+function draw(){const g=document.getElementById("grid");g.innerHTML="";W.forEach(w=>g.append(card(w)))}
+function edit(){
+ const w=W.find(x=>x.id===sel);if(!w)return;
+ const it=data.find(x=>x.id===sel)||{id:sel,skin:w.skins[0],rarity:RAR[3],stattrak:0,stickers:[],charm:""};
+ const e=document.getElementById("ed");
+ e.innerHTML='<h2>'+w.n+'</h2><label>Скин</label><select id="sk"></select>'+
+ '<label>Редкость</label><select id="rr">'+RAR.map(r=>'<option>'+r+'</option>').join("")+'</select>'+
+ '<label>StatTrak счётчик</label><input id="st" type="number" min="0" max="99999" value="'+it.stattrak+'">'+
+ '<label>Наклейки (до 3)</label><div class="chips" id="stk"></div>'+
+ '<label>Брелок</label><div class="chips" id="chm"></div>'+
+ '<div class="slot" id="add">+ Сохранить в профиль</div>';
+ const sk=e.querySelector("#sk");sk.innerHTML=w.skins.map(s=>'<option>'+s+'</option>').join("");sk.value=it.skin;
+ e.querySelector("#rr").value=it.rarity;
+ const stk=e.querySelector("#stk");
+ STICKERS.forEach(s=>{const c=document.createElement("div");c.className="chip"+(it.stickers.includes(s)?" on":"");c.textContent=s;
+  c.onclick=()=>{if(c.classList.contains("on")){it.stickers=it.stickers.filter(x=>x!==s);c.classList.remove("on")}
+   else if(it.stickers.length<3){it.stickers.push(s);c.classList.add("on")}};stk.append(c)});
+ const chm=e.querySelector("#chm");
+ CHARMS.forEach(s=>{const c=document.createElement("div");c.className="chip"+(it.charm===s?" on":"");c.textContent=s;
+  c.onclick=()=>{it.charm=it.charm===s?"":s;[...chm.children].forEach(x=>x.classList.remove("on"));if(it.charm)c.classList.add("on")};chm.append(c)});
+ e.querySelector("#add").onclick=()=>{
+  it.skin=sk.value;it.rarity=e.querySelector("#rr").value;it.stattrak=+e.querySelector("#st") .value||0;
+  data=data.filter(x=>x.id!==sel);data.push(it);save();document.getElementById("add").textContent="✓ сохранено"};
 }
-document.getElementById('save').onclick=()=>{localStorage.setItem('so2',JSON.stringify(S));alert('Сохранено в браузере');};
-document.getElementById('exp').onclick=()=>{
-  const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='config.json';a.click();
-  URL.revokeObjectURL(a.href);
-};
-(function(){const p=localStorage.getItem('so2');if(p)try{S=JSON.parse(p);}catch(e){}draw();})();
+function save(){localStorage.setItem("so2",JSON.stringify(data))}
+document.getElementById("exp").onclick=()=>{
+ const out={adb:{host:"127.0.0.1",port:5555,package:"com.axlebolt.standoff2",remote:"/sdcard/so2tool/config.json"},
+  weapons:data,esp:{box:true,corners:false,skeleton:true,hp:true,dist:true,name:true,maxDist:2500,fov:360},
+  visual:{thick:1,fill:40,smooth:true,xray:true}};
+ const b=new Blob([JSON.stringify(out,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="config.json";a.click()};
+draw();
 </script>
