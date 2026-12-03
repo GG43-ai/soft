@@ -101,6 +101,7 @@ namespace SO2Tool
         }
 
         // ---------- нижняя полоса ----------
+        // ---------- нижняя полоса ----------
         void BuildFooter()
         {
             footer = new Panel { Dock = DockStyle.Bottom, Height = 38, BackColor = Theme.Panel, Padding = new Padding(12, 0, 12, 0) };
@@ -156,7 +157,11 @@ namespace SO2Tool
                 Width = 62,
                 Location = new Point(392, 8)
             };
-            port.TextChanged += (s, e) => int.TryParse(port.Text, out cfg.Port);
+            port.TextChanged += (s, e) =>
+            {
+                if (int.TryParse(port.Text, out int p))
+                    cfg.Port = p;
+            };
 
             var connect = FBtn("Подключить", 460, (s, e) =>
             {
