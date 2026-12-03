@@ -1,115 +1,87 @@
-using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
+using System;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Windows.Forms;
 
-namespace SO2Tool
+namespace SO2Link;
+
+public class MainForm : Form
 {
-    public class Overlay : Form
+    readonly TextBox port = new("5555");
+    readonly ComboBox dev = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 320 };
+    readonly RichTextBox log = new() { Dock = DockStyle.Fill, ReadOnly = true, BackColor = Color.FromArgb(21,24,29), ForeColor = Color.Gainsboro };
+    string adb = "adb";
+    Cfg cfg = new();
+
+    public MainForm()
     {
-        // ← OFFSET: править под версию. Базовый адрес клиента и цепочка сущностей
-        const int OFF_LOCAL_PTR = 0x0;     // ← OFFSET
-        const int OFF_ENTITY_LIST = 0x0;   // ← OFFSET
-        const int ENT_POS = 0x0;           // ← OFFSET
-        const int ENT_HP = 0x0;            // ← OFFSET
-        const int ENT_TEAM = 0x0;          // ← OFFSET
-        const int ENT_STEP = 0x0;          // ← OFFSET
+        Text = "SO2 Link"; Width = 720; Height = 520; BackColor = Color.FromArgb(29,34,42);
+        var top = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 84, Padding = new(8) };
+        var l1 = new Label { Text = "Порт ADB:", ForeColor = Color.Gainsboro, AutoSize = true, Margin = new(0,8,0,0) };
+        port.Width = 70;
+        var bConn = Btn("Подключить", Connect);
+        var bDev = Btn("Устройства", () => Run($"{adb} devices"));
+        var bPush = Btn("Отправить профиль", Push);
+        var bPlay = Btn("Запустить игру", () => Run($"{adb} -s {Ser()} shell monkey -p {cfg.adb.package} 1"));
+        dev.Width = 240;
+        top.Controls.AddRange(new Control[] { l1, port, bConn, bDev, dev, bPush, bPlay });
+        Controls.Add(log); Controls.Add(top);
 
-        [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr i, int x, int y, int cx, int cy, uint f);
-        static readonly IntPtr TOP = new(-1);
+        var adbPath = Path.Combine(AppContext.BaseDirectory, "adb.exe");
+        if (File.Exists(adbPath)) adb = $"\"{adbPath}\"";
+        cfg = Cfg.Load(Path.Combine(AppContext.BaseDirectory, "config.json"));
+        port.Text = cfg.adb.port.ToString();
+        Say("Готов. Включи отладку по ADB в BlueStacks и жми «Подключить».");
+    }
 
-        Cfg cfg;
-        readonly string cfgPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
+    Button Btn(string t, Action a) { var b = new Button { Text = t, AutoSize = true, Margin = new(4,2,4,2) }; b.Click += (_, _) => a(); return b; }
+    string Ser() => $"{(dev.SelectedItem?.ToString() ?? cfg.Serial())}";
 
-        public Overlay()
+    void Say(string s) => log.AppendText($"[{DateTime.Now:HH:mm:ss}] {s}\n");
+
+    void Run(string args)
+    {
+        try
         {
-            FormBorderStyle = FormBorderStyle.None;
-            WindowState = FormWindowState.Maximized;
-            TopMost = true;
-            BackColor = Color.Black;
-            TransparencyKey = Color.Black;
-            ShowInTaskbar = false;
-            SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
-            LoadCfg();
-            var w = new FileSystemWatcher(Path.GetDirectoryName(cfgPath)!) { Filter = "config.json" };
-            w.Changed += (_, _) => { Thread.Sleep(150); LoadCfg(); };
-            w.EnableRaisingEvents = true;
-            Attach();
-            new System.Windows.Forms.Timer { Interval = 16, Enabled = true }.Tick += (_, _) => Invalidate();
-        }
-
-        void LoadCfg()
-        {
-            try { cfg = Cfg.Load(cfgPath); if (InvokeRequired) Invoke(() => Text = "SO2Tool"); else Text = "SO2Tool"; }
-            catch { cfg = new Cfg(); }
-        }
-
-        async void Attach()
-        {
-            while (!MRes.Attach("HD-Player"))
+            var psi = new ProcessStartInfo(adb, args) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
+            using var p = Process.Start(psi)!;
+            var o = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+            p.WaitForExit();
+            Say($"$ {args}\n{o.Trim()}");
+            if (args.Contains("devices"))
             {
-                await Task.Delay(3000);
-                if (!Visible) return;
-            }
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            if (cfg == null || MRes.H == IntPtr.Zero) return;
-            var gfx = e.Graphics;
-            gfx.SmoothingMode = cfg.visual.smooth ? SmoothingMode.AntiAlias : SmoothingMode.None;
-            int th = Math.Clamp(cfg.visual.thick, 1, 6);
-            var pen = new Pen(Color.Lime, th);
-
-            try
-            {
-                var baseAddr = MRes.Base("HD-Player");
-                if (baseAddr == IntPtr.Zero) return;
-                var local = MRes.Read<IntPtr>(baseAddr + OFF_LOCAL_PTR);
-                if (local == IntPtr.Zero) return;
-                var lp = MRes.Read<Vec2>(local + ENT_POS);
-                var list = MRes.Read<IntPtr>(baseAddr + OFF_ENTITY_LIST);
-                if (list == IntPtr.Zero) return;
-
-                int cx = ClientSize.Width / 2, cy = ClientSize.Height / 2;
-
-                for (int i = 0; i < 96; i++)
+                dev.Items.Clear();
+                foreach (var line in o.Split('\n'))
                 {
-                    var ent = MRes.Read<IntPtr>(list + i * ENT_STEP);
-                    if (ent == IntPtr.Zero || ent == local) continue;
-                    var pos = MRes.Read<Vec2>(ent + ENT_POS);
-                    int hp = MRes.Read<int>(ent + ENT_HP);
-                    if (hp <= 0 || hp > 1000) continue;
-
-                    float d = (float)Math.Sqrt(Math.Pow(pos.x - lp.x, 2) + Math.Pow(pos.y - lp.y, 2));
-                    if (d > cfg.esp.maxDist) continue;
-
-                    int sx = cx + (int)((pos.x - lp.x) * 3);
-                    int sy = cy - (int)((pos.y - lp.y) * 3);
-
-                    if (cfg.esp.box)
-                        gfx.DrawRectangle(pen, sx - 22, sy - 46, 44, 92);
-                    if (cfg.esp.hp)
-                        gfx.FillRectangle(Brushes.Red, sx - 26, sy - 46,
-                            4, (int)(92f * Math.Min(hp, 100) / 100));
-                    if (cfg.esp.dist)
-                        gfx.DrawString($"{d:0}m", SystemFonts.DefaultFont, Brushes.White, sx + 24, sy);
-                    if (cfg.esp.name)
-                        gfx.DrawString("bot", SystemFonts.DefaultFont, Brushes.White, sx - 8, sy - 58);
+                    var t = line.Trim();
+                    if (t.Length > 8 && t.Contains('\t')) dev.Items.Add(t.Split('\t')[0]);
                 }
+                if (dev.Items.Count > 0) dev.SelectedIndex = 0;
             }
-            catch { }
         }
+        catch (Exception e) { Say("Ошибка ADB: " + e.Message + "\nПоложи adb.exe рядом с программой."); }
     }
 
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Vec2 { public float x, y; }
-
-    static class Start
+    void Connect()
     {
-        [STAThread]
-        static void Main()
-        {
-            Application.EnableVisualStyles();
-            Application.Run(new Overlay());
-        }
+        cfg.adb.port = int.TryParse(port.Text, out var p) ? p : 5555;
+        Run($"{adb} kill-server"); Run($"{adb} start-server");
+        Run($"{adb} connect 127.0.0.1:{cfg.adb.port}");
+        if (dev.Items.Count > 0) Run($"{adb} -s {Ser()} shell getprop ro.product.model");
     }
+
+    void Push()
+    {
+        var local = Path.Combine(AppContext.BaseDirectory, "config.json");
+        if (!File.Exists(local)) { Say("Нет config.json рядом с exe — сначала экспортируй его с сайта."); return; }
+        var c = Cfg.Load(local);
+        Say($"Профиль: {c.weapons.Count} позиций оружия.");
+        Run($"{adb} -s {Ser()} shell mkdir -p /sdcard/so2tool");
+        Run($"{adb} -s {Ser()} push \"{local}\" {c.adb.remote}");
+        Run($"{adb} -s {Ser()} shell ls -l /sdcard/so2tool");
+        Say("Профиль в устройстве. Дальше применяем скины по offsets в MRes.cs.");
+    }
+
+    [STAThread] static void Main() => Application.Run(new MainForm());
 }
