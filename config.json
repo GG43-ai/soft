@@ -1,9 +1,8 @@
 {
-  "weapons": [
-    { "id": "ak47", "skin": "Дракон", "rarity": "Легендарный",
-      "stattrak": 1337, "stickers": ["Кат.", "Кат."], "charm": "Рыбка" }
-  ],
-  "esp": { "box": true, "corners": false, "skeleton": true,
-           "hp": true, "dist": true, "name": true, "maxDist": 2500, "fov": 360 },
+  "adb": { "host": "127.0.0.1", "port": 5555, "package": "com.axlebolt.standoff2",
+           "remote": "/sdcard/so2tool/config.json" },
+  "weapons": [],
+  "esp": { "box": true, "corners": false, "skeleton": true, "hp": true,
+           "dist": true, "name": true, "maxDist": 2500, "fov": 360 },
   "visual": { "thick": 1, "fill": 40, "smooth": true, "xray": true }
 }
